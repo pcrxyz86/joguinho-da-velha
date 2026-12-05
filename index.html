@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Jogo da Velha 30 Quadrinhos - Alinhe 4!</title>
+    <title>Jogo da Velha 30 Quadrinhos - Alinhe 3!</title>
     <!-- Fontes divertidas e manuscritas do Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -692,7 +692,7 @@
         <header>
             <div class="title-row">
                 <h1>✏️ Jogo da Velha 30</h1>
-                <span class="rule-badge">🎯 Alinhe 4 seguidos!</span>
+                <span class="rule-badge">🎯 Alinhe 3 seguidos!</span>
             </div>
         </header>
 
@@ -769,7 +769,7 @@
         const COLS = 6;
         const ROWS = 5;
         const TOTAL_CELLS = COLS * ROWS; // Exatamente 30 quadrinhos
-        const WIN_LENGTH = 4; // Objetivo: alinhar 4 consecutivos
+        const WIN_LENGTH = 3; // Objetivo: alinhar 3 consecutivos
 
         const THEMES = [
             { id: 'classic', name: 'Caderno Clássico 📓' },
@@ -1166,7 +1166,7 @@
             const winnerName = (winner === 'O' && state.vsAI)
                 ? 'Máquina (O)'
                 : (winner === 'X' && state.vsAI ? 'Você (X)' : `Jogador ${winner}`);
-            turnBannerEl.textContent = `🏆🎉 ${winnerName} Venceu! Alinhou 4!`;
+            turnBannerEl.textContent = `🏆🎉 ${winnerName} Venceu! Alinhou 3!`;
             turnBannerEl.className = 'turn-banner winner-banner';
 
             playSound('win');
@@ -1186,7 +1186,7 @@
             void appContainerEl.offsetWidth;
             appContainerEl.classList.add('draw-shake');
 
-            turnBannerEl.textContent = `👵 Deu Velha! Ninguém alinhou 4!`;
+            turnBannerEl.textContent = `👵 Deu Velha! Ninguém alinhou 3!`;
             turnBannerEl.className = 'turn-banner draw-banner';
 
             playSound('draw');
@@ -1195,7 +1195,7 @@
 
         /**
          * ==========================================================================
-         * INTELIGÊNCIA ARTIFICIAL (FÁCIL, MÉDIO E DIFÍCIL PARA 4 EM LINHA NO 6x5)
+         * INTELIGÊNCIA ARTIFICIAL (FÁCIL, MÉDIO E DIFÍCIL PARA 3 EM LINHA NO 6x5)
          * ==========================================================================
          */
         function computeBestAIMove() {
@@ -1207,7 +1207,7 @@
 
             const difficulty = DIFFICULTIES[state.aiDifficultyIndex].id;
 
-            // 1. Em qualquer nível (exceto 60% das vezes no Fácil), vence se puder fazer 4 em linha
+            // 1. Em qualquer nível (exceto 60% das vezes no Fácil), vence se puder fazer 3 em linha
             if (difficulty !== 'easy' || Math.random() < 0.4) {
                 for (const idx of emptyIndices) {
                     state.board[idx] = 'O';
@@ -1217,7 +1217,7 @@
                 }
             }
 
-            // 2. Bloqueia vitória imediata do jogador (4 em linha)
+            // 2. Bloqueia vitória imediata do jogador (3 em linha)
             if (difficulty === 'hard' || (difficulty === 'medium' && Math.random() < 0.85) || (difficulty === 'easy' && Math.random() < 0.3)) {
                 for (const idx of emptyIndices) {
                     state.board[idx] = 'X';
@@ -1232,9 +1232,9 @@
                 return emptyIndices[Math.floor(Math.random() * emptyIndices.length)];
             }
 
-            // 3. No modo Difícil, detecta ameaças abertas de 3 em linha (ex: _XXX_) e cria duplas ameaças
+            // 3. No modo Difícil, detecta ameaças abertas de 2 em linha (ex: _XX_) para bloquear/criar armadilhas
             if (difficulty === 'hard') {
-                const criticalThreat = findOpenThreeThreat(emptyIndices);
+                const criticalThreat = findOpenTwoThreat(emptyIndices);
                 if (criticalThreat !== -1) return criticalThreat;
             }
 
@@ -1255,20 +1255,20 @@
             return bestCandidates[Math.floor(Math.random() * bestCandidates.length)];
         }
 
-        function findOpenThreeThreat(emptyIndices) {
-            // Procura jogadas que formem 3 seguidos com pontas livres para a IA ou bloqueiem 3 do jogador
+        function findOpenTwoThreat(emptyIndices) {
+            // Procura jogadas que formem 2 seguidos com pontas livres para a IA ou bloqueiem 2 do jogador
             for (const targetPlayer of ['O', 'X']) {
                 for (const idx of emptyIndices) {
                     state.board[idx] = targetPlayer;
-                    const createdThree = countCreatedThrees(idx, targetPlayer);
+                    const createdTwo = countCreatedTwos(idx, targetPlayer);
                     state.board[idx] = null;
-                    if (createdThree > 0) return idx;
+                    if (createdTwo > 0) return idx;
                 }
             }
             return -1;
         }
 
-        function countCreatedThrees(idx, player) {
+        function countCreatedTwos(idx, player) {
             const r = Math.floor(idx / COLS);
             const c = idx % COLS;
             const directions = [[0, 1], [1, 0], [1, 1], [1, -1]];
@@ -1280,7 +1280,7 @@
 
                 // Avança na direção positiva
                 let step = 1;
-                while (step < 4) {
+                while (step < WIN_LENGTH) {
                     const nr = r + dr * step;
                     const nc = c + dc * step;
                     if (nr < 0 || nr >= ROWS || nc < 0 || nc >= COLS) break;
@@ -1295,7 +1295,7 @@
 
                 // Avança na direção negativa
                 step = 1;
-                while (step < 4) {
+                while (step < WIN_LENGTH) {
                     const nr = r - dr * step;
                     const nc = c - dc * step;
                     if (nr < 0 || nr >= ROWS || nc < 0 || nc >= COLS) break;
@@ -1308,7 +1308,7 @@
                     step++;
                 }
 
-                if (count >= 3 && openEnds >= 1) threats++;
+                if (count >= 2 && openEnds >= 2) threats++;
             }
             return threats;
         }
@@ -1328,13 +1328,13 @@
                 let aiCount = 0;
                 let playerCount = 0;
 
-                for (let step = -3; step <= 3; step++) {
+                for (let step = -2; step <= 2; step++) {
                     if (step === 0) continue;
                     const nr = r + dr * step;
                     const nc = c + dc * step;
                     if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS) {
                         const val = state.board[nr * COLS + nc];
-                        const weight = 4 - Math.abs(step);
+                        const weight = 3 - Math.abs(step);
                         if (val === 'O') aiCount += weight;
                         if (val === 'X') playerCount += weight;
                     }
