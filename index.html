@@ -49,40 +49,40 @@
             --text-primary: #f8fafc;
             --text-secondary: #94a3b8;
             --x-color: #00f5d4;
-            --o-color: #f72585;
+            --o-color: #f97316;
             --win-highlight: rgba(250, 204, 21, 0.25);
             --win-border: #facc15;
             --error-bg: rgba(239, 68, 68, 0.3);
             --error-border: #f87171;
-            --btn-primary: #f72585;
+            --btn-primary: #0284c7;
             --btn-primary-text: #ffffff;
             --shadow-color: rgba(56, 189, 248, 0.25);
             --accent-badge: rgba(0, 245, 212, 0.15);
             --accent-badge-text: #00f5d4;
         }
 
-        /* Tema 3: Pastel Doce */
-        [data-theme="pastel"] {
-            --bg-main: #fff1f2;
-            --bg-pattern: #ffe4e6;
+        /* Tema 3: Floresta Esmeralda */
+        [data-theme="forest"] {
+            --bg-main: #ecfdf5;
+            --bg-pattern: #d1fae5;
             --card-bg: #ffffff;
-            --board-bg: #fff5f7;
-            --cell-bg: #ffffff;
-            --cell-hover: #fce7f3;
-            --border-color: #f472b6;
-            --text-primary: #831843;
-            --text-secondary: #be185d;
-            --x-color: #8b5cf6;
-            --o-color: #ec4899;
-            --win-highlight: #fef9c3;
-            --win-border: #f59e0b;
-            --error-bg: #fecdd3;
-            --error-border: #e11d48;
-            --btn-primary: #ec4899;
+            --board-bg: #d1fae5;
+            --cell-bg: #f0fdf4;
+            --cell-hover: #bbf7d0;
+            --border-color: #047857;
+            --text-primary: #064e3b;
+            --text-secondary: #065f46;
+            --x-color: #059669;
+            --o-color: #d97706;
+            --win-highlight: #fef08a;
+            --win-border: #eab308;
+            --error-bg: #fee2e2;
+            --error-border: #dc2626;
+            --btn-primary: #059669;
             --btn-primary-text: #ffffff;
-            --shadow-color: rgba(244, 114, 182, 0.22);
-            --accent-badge: #f3e8ff;
-            --accent-badge-text: #6b21a8;
+            --shadow-color: rgba(4, 120, 87, 0.2);
+            --accent-badge: #fef3c7;
+            --accent-badge-text: #92400e;
         }
 
         /* Tema 4: Oceano Profundo */
@@ -379,6 +379,18 @@
             background: var(--error-bg);
             border-color: var(--error-border);
             animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .turn-banner.ai-thinking-banner {
+            background: var(--accent-badge);
+            color: var(--accent-badge-text);
+            border-style: dashed;
+            animation: thinkingPulse 0.75s ease-in-out infinite alternate;
+        }
+
+        @keyframes thinkingPulse {
+            0% { transform: scale(0.99); opacity: 0.85; }
+            100% { transform: scale(1.015); opacity: 1; }
         }
 
         /* ==========================================================================
@@ -689,8 +701,11 @@
             <button id="btn-theme" class="btn btn-theme" title="Mudar paleta de cores">
                 🎨 Mudar Cor
             </button>
-            <button id="btn-mode" class="btn" title="Alternar entre 2 Jogadores ou Contra o Robô">
-                👥 2 Jogadores
+            <button id="btn-difficulty" class="btn" title="Alterar nível de inteligência do robô">
+                🧠 Nível: Médio
+            </button>
+            <button id="btn-mode" class="btn" title="Alternar entre Contra Máquina ou 2 Jogadores">
+                🤖 Vs Máquina
             </button>
             <button id="btn-sound" class="btn btn-icon" title="Ativar ou desativar sons" aria-label="Alternar som">
                 🔊
@@ -702,7 +717,7 @@
             <div id="card-x" class="score-box active-turn">
                 <span class="score-symbol x-sym">X</span>
                 <div class="score-info">
-                    <span class="score-label" id="label-x">Jogador X</span>
+                    <span class="score-label" id="label-x">Você (X)</span>
                     <span class="score-value" id="score-x">0</span>
                 </div>
             </div>
@@ -715,7 +730,7 @@
             <div id="card-o" class="score-box">
                 <span class="score-symbol o-sym">O</span>
                 <div class="score-info">
-                    <span class="score-label" id="label-o">Jogador O</span>
+                    <span class="score-label" id="label-o">Máquina (O)</span>
                     <span class="score-value" id="score-o">0</span>
                 </div>
             </div>
@@ -723,7 +738,7 @@
 
         <!-- Indicador de Turno / Resultado -->
         <div id="turn-banner" class="turn-banner" aria-live="polite">
-            Vez do Jogador X
+            ✏️ Sua vez! (X)
         </div>
 
         <!-- Tabuleiro 6x5 = 30 Quadrinhos -->
@@ -759,9 +774,15 @@
         const THEMES = [
             { id: 'classic', name: 'Caderno Clássico 📓' },
             { id: 'cyberpunk', name: 'Neon Cyberpunk ⚡' },
-            { id: 'pastel', name: 'Pastel Doce 🍬' },
+            { id: 'forest', name: 'Floresta Esmeralda 🌲' },
             { id: 'ocean', name: 'Oceano Profundo 🌊' },
             { id: 'sunset', name: 'Pôr do Sol Retrô 🌅' }
+        ];
+
+        const DIFFICULTIES = [
+            { id: 'easy', label: 'Fácil 🌱' },
+            { id: 'medium', label: 'Médio 🧠' },
+            { id: 'hard', label: 'Difícil 🔥' }
         ];
 
         const ERROR_MESSAGES = [
@@ -770,6 +791,13 @@
             "🙈 Ocupado! Tente outro quadrinho!",
             "🛑 Calma lá! Já jogaram aqui!",
             "🤪 Opa! Dedo escorregou? Casa ocupada!"
+        ];
+
+        const AI_TURN_ERROR_MESSAGES = [
+            "🤖 Ei, é a vez do robô!",
+            "⏳ Calma! O robô ainda está pensando...",
+            "🦾 Espere a máquina jogar primeiro!",
+            "⚡ Opa! Não fure a fila do robô!"
         ];
 
         const GAME_OVER_ERROR_MESSAGES = [
@@ -781,7 +809,8 @@
             board: Array(TOTAL_CELLS).fill(null),
             currentPlayer: 'X',
             gameActive: true,
-            vsAI: false,
+            vsAI: true,
+            aiDifficultyIndex: 1, // Padrão: Médio
             aiThinking: false,
             themeIndex: 0,
             soundEnabled: true,
@@ -799,23 +828,24 @@
         const scoreOEl = document.getElementById('score-o');
         const scoreDrawEl = document.getElementById('score-draw');
         const themeNameEl = document.getElementById('theme-name');
+        const btnDifficultyEl = document.getElementById('btn-difficulty');
         const appContainerEl = document.getElementById('app-container');
         const toastEl = document.getElementById('funny-toast');
 
         let toastTimeout = null;
+        let aiMoveTimeout = null;
+        let audioCtx = null;
 
         /**
          * ==========================================================================
-         * SISTEMA DE ÁUDIO SINTETIZADO (WEB AUDIO API - SEM ARQUIVOS EXTERNOS)
+         * EFEITOS SONOROS SINTETIZADOS (WEB AUDIO API)
          * ==========================================================================
          */
-        let audioCtx = null;
-
         function initAudio() {
             if (!audioCtx) {
-                const AudioContext = window.AudioContext || window.webkitAudioContext;
-                if (AudioContext) {
-                    audioCtx = new AudioContext();
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) {
+                    audioCtx = new AudioContextClass();
                 }
             }
             if (audioCtx && audioCtx.state === 'suspended') {
@@ -986,39 +1016,47 @@
          * ==========================================================================
          */
         function handleCellClick(index) {
-            // Se a IA estiver pensando, ignora cliques temporariamente
-            if (state.aiThinking) return;
-
             // Caso 1: Jogo já acabou -> animação de erro divertida
             if (!state.gameActive) {
-                triggerErrorFeedback(index, true);
+                triggerErrorFeedback(index, 'gameover');
                 return;
             }
 
-            // Caso 2: Quadrinho já está ocupado -> animação de erro divertida
+            // Caso 2: Robô está jogando -> bloqueia clique e exibe aviso engraçado
+            if (state.aiThinking || (state.vsAI && state.currentPlayer === 'O')) {
+                triggerErrorFeedback(index, 'aiturn');
+                return;
+            }
+
+            // Caso 3: Quadrinho já está ocupado -> animação de erro divertida
             if (state.board[index] !== null) {
-                triggerErrorFeedback(index, false);
+                triggerErrorFeedback(index, 'occupied');
                 return;
             }
 
-            // Caso 3: Jogada válida (Acerto!)
+            // Caso 4: Jogada válida (Acerto!)
             makeMove(index, state.currentPlayer);
 
             // Se estiver no modo Contra IA e o jogo continuar, agenda jogada do Robô
             if (state.gameActive && state.vsAI && state.currentPlayer === 'O') {
                 state.aiThinking = true;
                 updateTurnUI();
-                setTimeout(() => {
+                clearTimeout(aiMoveTimeout);
+                aiMoveTimeout = setTimeout(() => {
+                    if (!state.gameActive || !state.vsAI) {
+                        state.aiThinking = false;
+                        return;
+                    }
                     const aiMoveIndex = computeBestAIMove();
                     state.aiThinking = false;
-                    if (aiMoveIndex !== -1 && state.gameActive) {
+                    if (aiMoveIndex !== -1) {
                         makeMove(aiMoveIndex, 'O');
                     }
-                }, 420);
+                }, 460);
             }
         }
 
-        function triggerErrorFeedback(index, isGameOver) {
+        function triggerErrorFeedback(index, reason) {
             playSound('error');
             const cellEl = boardEl.children[index];
             if (cellEl) {
@@ -1028,7 +1066,10 @@
                 setTimeout(() => cellEl.classList.remove('error-shake'), 480);
             }
 
-            const pool = isGameOver ? GAME_OVER_ERROR_MESSAGES : ERROR_MESSAGES;
+            let pool = ERROR_MESSAGES;
+            if (reason === 'gameover') pool = GAME_OVER_ERROR_MESSAGES;
+            else if (reason === 'aiturn') pool = AI_TURN_ERROR_MESSAGES;
+
             const msg = pool[Math.floor(Math.random() * pool.length)];
             showFunnyToast(msg);
         }
@@ -1122,7 +1163,9 @@
                 }
             });
 
-            const winnerName = (winner === 'O' && state.vsAI) ? 'Robô (O)' : `Jogador ${winner}`;
+            const winnerName = (winner === 'O' && state.vsAI)
+                ? 'Máquina (O)'
+                : (winner === 'X' && state.vsAI ? 'Você (X)' : `Jogador ${winner}`);
             turnBannerEl.textContent = `🏆🎉 ${winnerName} Venceu! Alinhou 4!`;
             turnBannerEl.className = 'turn-banner winner-banner';
 
@@ -1152,7 +1195,7 @@
 
         /**
          * ==========================================================================
-         * INTELIGÊNCIA ARTIFICIAL (ROBÔ ESPERTO PARA 4 EM LINHA NO TABULEIRO 6x5)
+         * INTELIGÊNCIA ARTIFICIAL (FÁCIL, MÉDIO E DIFÍCIL PARA 4 EM LINHA NO 6x5)
          * ==========================================================================
          */
         function computeBestAIMove() {
@@ -1162,28 +1205,45 @@
             }
             if (emptyIndices.length === 0) return -1;
 
-            // 1. Verifica se a IA ('O') pode vencer agora com 4 seguidos
-            for (const idx of emptyIndices) {
-                state.board[idx] = 'O';
-                const win = checkWin(state.board, 'O');
-                state.board[idx] = null;
-                if (win) return idx;
+            const difficulty = DIFFICULTIES[state.aiDifficultyIndex].id;
+
+            // 1. Em qualquer nível (exceto 60% das vezes no Fácil), vence se puder fazer 4 em linha
+            if (difficulty !== 'easy' || Math.random() < 0.4) {
+                for (const idx of emptyIndices) {
+                    state.board[idx] = 'O';
+                    const win = checkWin(state.board, 'O');
+                    state.board[idx] = null;
+                    if (win) return idx;
+                }
             }
 
-            // 2. Verifica se o Jogador ('X') vai vencer na próxima e bloqueia!
-            for (const idx of emptyIndices) {
-                state.board[idx] = 'X';
-                const block = checkWin(state.board, 'X');
-                state.board[idx] = null;
-                if (block) return idx;
+            // 2. Bloqueia vitória imediata do jogador (4 em linha)
+            if (difficulty === 'hard' || (difficulty === 'medium' && Math.random() < 0.85) || (difficulty === 'easy' && Math.random() < 0.3)) {
+                for (const idx of emptyIndices) {
+                    state.board[idx] = 'X';
+                    const block = checkWin(state.board, 'X');
+                    state.board[idx] = null;
+                    if (block) return idx;
+                }
             }
 
-            // 3. Avalia heurística de adjacência (criação de 3 seguidos ou bloqueio de ameaças)
+            // No modo Fácil, faz jogadas aleatórias na maior parte do tempo
+            if (difficulty === 'easy' && Math.random() < 0.7) {
+                return emptyIndices[Math.floor(Math.random() * emptyIndices.length)];
+            }
+
+            // 3. No modo Difícil, detecta ameaças abertas de 3 em linha (ex: _XXX_) e cria duplas ameaças
+            if (difficulty === 'hard') {
+                const criticalThreat = findOpenThreeThreat(emptyIndices);
+                if (criticalThreat !== -1) return criticalThreat;
+            }
+
+            // 4. Avalia heurística estratégica (criação de sequências, bloqueio e controle do centro)
             let bestScore = -Infinity;
             let bestCandidates = [];
 
             for (const idx of emptyIndices) {
-                const score = evaluateCellHeuristic(idx);
+                const score = evaluateCellHeuristic(idx, difficulty);
                 if (score > bestScore) {
                     bestScore = score;
                     bestCandidates = [idx];
@@ -1195,14 +1255,73 @@
             return bestCandidates[Math.floor(Math.random() * bestCandidates.length)];
         }
 
-        function evaluateCellHeuristic(idx) {
+        function findOpenThreeThreat(emptyIndices) {
+            // Procura jogadas que formem 3 seguidos com pontas livres para a IA ou bloqueiem 3 do jogador
+            for (const targetPlayer of ['O', 'X']) {
+                for (const idx of emptyIndices) {
+                    state.board[idx] = targetPlayer;
+                    const createdThree = countCreatedThrees(idx, targetPlayer);
+                    state.board[idx] = null;
+                    if (createdThree > 0) return idx;
+                }
+            }
+            return -1;
+        }
+
+        function countCreatedThrees(idx, player) {
+            const r = Math.floor(idx / COLS);
+            const c = idx % COLS;
+            const directions = [[0, 1], [1, 0], [1, 1], [1, -1]];
+            let threats = 0;
+
+            for (const [dr, dc] of directions) {
+                let count = 1;
+                let openEnds = 0;
+
+                // Avança na direção positiva
+                let step = 1;
+                while (step < 4) {
+                    const nr = r + dr * step;
+                    const nc = c + dc * step;
+                    if (nr < 0 || nr >= ROWS || nc < 0 || nc >= COLS) break;
+                    const val = state.board[nr * COLS + nc];
+                    if (val === player) count++;
+                    else {
+                        if (val === null) openEnds++;
+                        break;
+                    }
+                    step++;
+                }
+
+                // Avança na direção negativa
+                step = 1;
+                while (step < 4) {
+                    const nr = r - dr * step;
+                    const nc = c - dc * step;
+                    if (nr < 0 || nr >= ROWS || nc < 0 || nc >= COLS) break;
+                    const val = state.board[nr * COLS + nc];
+                    if (val === player) count++;
+                    else {
+                        if (val === null) openEnds++;
+                        break;
+                    }
+                    step++;
+                }
+
+                if (count >= 3 && openEnds >= 1) threats++;
+            }
+            return threats;
+        }
+
+        function evaluateCellHeuristic(idx, difficulty) {
             const r = Math.floor(idx / COLS);
             const c = idx % COLS;
             let score = 0;
 
-            // Bônus leve para posições mais centrais do tabuleiro 6x5
+            // Prioriza o centro do tabuleiro 6x5 (linhas 1-3, colunas 1-4)
             const centerDist = Math.abs(r - 2) + Math.abs(c - 2.5);
-            score += (5 - centerDist) * 1.5;
+            const centerWeight = difficulty === 'hard' ? 2.8 : 1.6;
+            score += (5 - centerDist) * centerWeight;
 
             const directions = [[0, 1], [1, 0], [1, 1], [1, -1]];
             for (const [dr, dc] of directions) {
@@ -1220,7 +1339,9 @@
                         if (val === 'X') playerCount += weight;
                     }
                 }
-                score += aiCount * 2.2 + playerCount * 2.0;
+                const offenseMult = difficulty === 'hard' ? 3.0 : 2.2;
+                const defenseMult = difficulty === 'hard' ? 2.8 : 2.0;
+                score += aiCount * offenseMult + playerCount * defenseMult;
             }
 
             return score;
@@ -1236,13 +1357,19 @@
 
             cardXEl.classList.toggle('active-turn', state.currentPlayer === 'X');
             cardOEl.classList.toggle('active-turn', state.currentPlayer === 'O');
+            turnBannerEl.className = 'turn-banner';
 
             if (state.currentPlayer === 'X') {
-                turnBannerEl.textContent = '✏️ Vez do Jogador X';
-            } else {
                 turnBannerEl.textContent = state.vsAI
-                    ? '🤖 Robô (O) pensando...'
-                    : '⭕ Vez do Jogador O';
+                    ? '✏️ Sua vez! (X)'
+                    : '✏️ Vez do Jogador X';
+            } else {
+                if (state.vsAI) {
+                    turnBannerEl.textContent = '🤖 Robô pensando...';
+                    turnBannerEl.classList.add('ai-thinking-banner');
+                } else {
+                    turnBannerEl.textContent = '⭕ Vez do Jogador O';
+                }
             }
         }
 
@@ -1250,10 +1377,12 @@
             scoreXEl.textContent = state.scores.X;
             scoreOEl.textContent = state.scores.O;
             scoreDrawEl.textContent = state.scores.draw;
-            labelOEl.textContent = state.vsAI ? 'Robô (O)' : 'Jogador O';
+            labelXEl.textContent = state.vsAI ? 'Você (X)' : 'Jogador X';
+            labelOEl.textContent = state.vsAI ? 'Máquina (O)' : 'Jogador O';
         }
 
         function restartMatch() {
+            clearTimeout(aiMoveTimeout);
             state.board = Array(TOTAL_CELLS).fill(null);
             state.currentPlayer = 'X';
             state.gameActive = true;
@@ -1363,9 +1492,23 @@
          */
         document.getElementById('btn-theme').addEventListener('click', cycleTheme);
 
+        btnDifficultyEl.addEventListener('click', () => {
+            state.aiDifficultyIndex = (state.aiDifficultyIndex + 1) % DIFFICULTIES.length;
+            const currentDiff = DIFFICULTIES[state.aiDifficultyIndex];
+            btnDifficultyEl.textContent = `🧠 Nível: ${currentDiff.label}`;
+            playSound('theme');
+            if (!state.vsAI) {
+                state.vsAI = true;
+                document.getElementById('btn-mode').textContent = '🤖 Vs Máquina';
+                updateScoreUI();
+            }
+            restartMatch();
+        });
+
         document.getElementById('btn-mode').addEventListener('click', (e) => {
             state.vsAI = !state.vsAI;
-            e.currentTarget.textContent = state.vsAI ? '🤖 Contra Robô' : '👥 2 Jogadores';
+            e.currentTarget.textContent = state.vsAI ? '🤖 Vs Máquina' : '👥 2 Jogadores';
+            btnDifficultyEl.style.display = state.vsAI ? 'inline-flex' : 'none';
             updateScoreUI();
             restartMatch();
         });
